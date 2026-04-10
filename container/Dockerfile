@@ -45,6 +45,10 @@ RUN npm install
 # Copy source code
 COPY agent-runner/ ./
 
+# Install Xero CLI
+COPY skills/xero/xero.js /usr/local/bin/xero
+RUN chmod +x /usr/local/bin/xero
+
 # Build TypeScript
 RUN npm run build
 

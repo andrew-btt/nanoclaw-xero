@@ -16,6 +16,7 @@ import {
   ONECLI_URL,
   TIMEZONE,
 } from './config.js';
+import { readEnvFile } from './env.js';
 import { resolveGroupFolderPath, resolveGroupIpcPath } from './group-folder.js';
 import { logger } from './logger.js';
 import {
@@ -251,6 +252,13 @@ async function buildContainerArgs(
 
   // Pass host timezone so container's local time matches the user's
   args.push('-e', `TZ=${TIMEZONE}`);
+
+  // Pass integration credentials from .env into the container as env vars.
+  // These are only passed if set — absent vars are silently skipped.
+  const integrationEnv = readEnvFile(['XERO_CLIENT_ID', 'XERO_CLIENT_SECRET']);
+  for (const [key, val] of Object.entries(integrationEnv)) {
+    if (val) args.push('-e', `${key}=${val}`);
+  }
 
   // OneCLI gateway handles credential injection — containers never see real secrets.
   // The gateway intercepts HTTPS traffic and injects API keys or OAuth tokens.
